@@ -2,6 +2,10 @@ function love.load()
   -- Runs once when the game starts.
   love.window.setTitle("Heartstack")
   love.window.setMode(750, 450)
+  cameraY = 0
+  bigFont = love.graphics.newFont(48)
+  smallFont = love.graphics.newFont(16)
+  placeSound = love.audio.newSource("sfx/sound-effect.wav", "static")
 
   palette = {
     {1.00, 0.71, 0.76},
@@ -13,38 +17,72 @@ function love.load()
   blockHeight = 36
   stack = { { x = 265, y = 380, w = 220, color = palette[1] } }
   moving = { x = 0, y = 380 - blockHeight, w = 220, dir = 1, color = palette[2] }
-  gameOver = false
+    gameOver = false
+  cameraY = 0
 end
 
 function love.draw()
   love.graphics.clear(0.99, 0.94, 0.96)
+  love.graphics.push()
+  love.graphics.translate(0, cameraY)
+
   for _, b in ipairs(stack) do
     love.graphics.setColor(b.color)
     love.graphics.rectangle("fill", b.x, b.y, b.w, blockHeight - 2, 6, 6)
   end
+
+  love.graphics.setColor(1, 1, 1, 0.4)
+  local top = stack[#stack]
+  love.graphics.rectangle("fill", top.x, -cameraY, 2, 450)
+  love.graphics.rectangle("fill", top.x + top.w - 2, -cameraY, 2, 450)
+
   love.graphics.setColor(moving.color)
   love.graphics.rectangle("fill", moving.x, moving.y, moving.w, blockHeight - 2, 6, 6)
+
+  love.graphics.pop()
+  love.graphics.setColor(0.35,0.25, 0.45)
+  love.graphics.setFont(bigFont)
+  love.graphics.printf(tostring(#stack - 1), 0, 20, 750, "center")
+    if gameOver then
+    love.graphics.setColor(0.72, 0.62, 0.92, 0.85)
+    love.graphics.rectangle("fill", 0, 0, 750, 450)
+
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.setFont(bigFont)
+    love.graphics.printf("GAME OVER :(", 0, 155, 750, "center")
+    love.graphics.setFont(smallFont)
+    love.graphics.printf("Score: " .. (#stack - 1), 0, 205, 750, "center")
+    love.graphics.printf("Tap or press Space to restart", 0, 225, 750, "center")
+
+  end
+
 end
+
 
 function love.update(dt)
   if gameOver then return end
   moving.x = moving.x + moving.dir * 250 * dt
   if moving.x + moving.w > 750 then moving.dir = -1 end
   if moving.x < 0 then moving.dir = 1 end
+  local targetY = math.max(0, 220 - moving.y)
+  cameraY = cameraY + (targetY - cameraY) * 5 * dt
 end
 
 function love.mousepressed()
+  if gameOver then love.load() return end
   local top = stack[#stack]
   local left = math.max(moving.x, top.x)
   local w = math.min(moving.x + moving.w, top.x + top.w) - left
   if w <= 0 then gameOver = true return end
 
   table.insert(stack, { x = left, y = moving.y, w = w, color = moving.color })
+  placeSound:stop()
+  placeSound:play()
   moving = {
     x = 0, y = moving.y - blockHeight, w = w, dir = 1,
     color = palette[(#stack % #palette) + 1]
   }
-end
+  end
 
   function love.keypressed(k)
     if k == "space" then love.mousepressed() end
