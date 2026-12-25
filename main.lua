@@ -17,8 +17,8 @@ function love.load()
   }
 
   blockHeight = 36
-  stack = { { x = 265, y = 380, w = 220, color = palette[1] } }
-  moving = { x = 0, y = 380 - blockHeight, w = 220, dir = 1, color = palette[2] }
+  stack = { { x = 265, y = 380, w = 220, color = palette[1], jiggle = 0 } }
+  moving = { x = 0, y = 380 - blockHeight, w = 220, dir = 1, color = palette[2], jiggle = 0 }
     gameOver = false
   cameraY = 0
 end
@@ -46,7 +46,21 @@ end
 
 
 function love.draw()
-  love.graphics.clear(0.98, 0.87, 0.90)
+  local score = (#stack - 1) * 3
+  local r, g, b = 0.98, 0.87, 0.90 -- Pastel Pink (0-10)
+
+  if score > 10 and score <= 25 then
+    local t = (score - 10) / 15
+    r, g, b = 0.98, 0.87 - t * 0.04, 0.90 - t * 0.14
+  elseif score > 25 and score <= 50 then
+    local t = math.min((score - 25) / 15, 1)
+    r, g, b = 0.98, 0.83 - t * 0.07, 0.76 - t * 0.14
+  elseif score > 50 then
+    local t = math.min((score - 50) / 30, 1)
+    r, g, b = 0.98 - t * 0.06, 0.76 - t * 0.18, 0.62 - t * 0.02
+  end
+
+  love.graphics.clear(r, g, b)
   love.graphics.setColor(1, 0.85, 0.9, 0.08)
   love.graphics.setFont(titleFont)
   love.graphics.setColor(1, 1, 1, 0.75)
@@ -100,12 +114,13 @@ function love.mousepressed()
   local w = math.min(moving.x + moving.w, top.x + top.w) - left
   if w <= 0 then gameOver = true return end
 
-  table.insert(stack, { x = left, y = moving.y, w = w, color = moving.color })
+  table.insert(stack, { x = left, y = moving.y, w = w, color = moving.color, jiggle = 1 })
   placeSound:stop()
   placeSound:play()
   moving = {
     x = 0, y = moving.y - blockHeight, w = w, dir = 1,
-    color = palette[(#stack % #palette) + 1]
+    color = palette[(#stack % #palette) + 1],
+    jiggle = 0
   }
   end
 
