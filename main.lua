@@ -3,9 +3,9 @@ function love.load()
   love.window.setTitle("Heartstack")
   love.window.setMode(750, 450)
   cameraY = 0
-  bigFont = love.graphics.newFont(48)
-  smallFont = love.graphics.newFont(16)
-  titleFont = love.graphics.newFont(72)
+  bigFont = love.graphics.newFont("Cherrybomb.ttf", 56)
+  smallFont = love.graphics.newFont("Cherrybomb.ttf", 16)
+  titleFont = love.graphics.newFont("Cherrybomb.ttf", 72)
   bestScore = bestScore or 0
   placeSound = love.audio.newSource("pop.mp3", "static")
 
@@ -70,16 +70,15 @@ function love.draw()
   love.graphics.setFont(bigFont)
   love.graphics.printf(tostring(#stack - 1), 0, 20, 750, "center")
     if gameOver then
-    love.graphics.setColor(0.72, 0.62, 0.92, 0.85)
+    love.graphics.setColor(0.85, 0.25, 0.45, 0.78)
     love.graphics.rectangle("fill", 0, 0, 750, 450)
 
-    love.graphics.setColor(1, 1, 1)
+    love.graphics.setColor(1, 0.92, 0.96, 0.95)
     love.graphics.setFont(bigFont)
-    love.graphics.printf("GAME OVER :(", 0, 155, 750, "center")
+    love.graphics.printf("GAME OVER", 0, 145, 750, "center")
     love.graphics.setFont(smallFont)
-    love.graphics.printf("Score: " .. (#stack - 1), 0, 205, 750, "center")
-    love.graphics.printf("Tap or press Space to restart", 0, 225, 750, "center")
-
+    love.graphics.printf("Score: " .. (#stack - 1), 0, 220, 750, "center")
+    love.graphics.printf("Tap or press Space to restart", 0, 260, 750, "center")
   end
 
 end
